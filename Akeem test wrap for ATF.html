@@ -1,1 +1,370 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Akeem's To-Do App</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f1f5f9;
+  color: #1e293b;
+  padding: 25px 15px;
+}
+
+.container {
+  max-width: 650px;
+  margin: 30px auto;
+  background: white;
+  padding: 28px;
+  border-radius: 18px;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+}
+
+header {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+header h1 {
+  color: #2563eb;
+  margin-bottom: 8px;
+}
+
+header p {
+  color: #64748b;
+}
+
+.input-area {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+input {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  font-size: 16px;
+  outline-color: #2563eb;
+}
+
+button {
+  border: none;
+  padding: 12px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.add-btn {
+  background: #2563eb;
+  color: white;
+}
+
+.search {
+  margin-bottom: 18px;
+}
+
+.filters {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.filters button {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.filters button.active {
+  background: #2563eb;
+  color: white;
+}
+
+.stats {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.stat {
+  background: #eff6ff;
+  padding: 13px 5px;
+  border-radius: 10px;
+  flex: 1;
+}
+
+.stat strong {
+  display: block;
+  font-size: 22px;
+  color: #2563eb;
+}
+
+.task {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px 5px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.task-text {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.task.completed .task-text {
+  text-decoration: line-through;
+  color: #94a3b8;
+}
+
+.actions {
+  display: flex;
+  gap: 5px;
+}
+
+.edit-btn {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.delete-btn {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.empty {
+  text-align: center;
+  color: #94a3b8;
+  padding: 25px 5px;
+}
+
+footer {
+  text-align: center;
+  color: #94a3b8;
+  margin-top: 25px;
+  font-size: 13px;
+}
+
+@media(max-width: 450px) {
+  .container {
+    padding: 20px 14px;
+  }
+
+  .input-area {
+    flex-direction: column;
+  }
+
+  .stats {
+    font-size: 12px;
+  }
+
+  .actions button {
+    padding: 9px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+<h1>My To-Do List</h1>
+<p>Organise your day. Achieve your goals.</p>
+</header>
+
+<div class="input-area">
+<input id="taskInput" type="text"
+placeholder="Enter a new task...">
+<button class="add-btn" onclick="addTask()">+ Add Task</button>
+</div>
+
+<input class="search" id="searchInput"
+type="text" placeholder="Search your tasks..."
+oninput="renderTasks()">
+
+<div class="stats">
+<div class="stat">
+<strong id="total">0</strong>Total
+</div>
+<div class="stat">
+<strong id="pending">0</strong>Pending
+</div>
+<div class="stat">
+<strong id="completed">0</strong>Completed
+</div>
+</div>
+
+<div class="filters">
+<button class="active" onclick="setFilter('all',this)">All</button>
+<button onclick="setFilter('pending',this)">Pending</button>
+<button onclick="setFilter('completed',this)">Completed</button>
+</div>
+
+<div id="taskList"></div>
+
+<footer>
+<p>Designed by Akeem | To-Do List Web App</p>
+</footer>
+
+</div>
+
+<script>
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+let currentFilter = "all";
+
+function saveTasks() {
+  localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+function addTask() {
+  const input = document.getElementById("taskInput");
+  const text = input.value.trim();
+
+  if (!text) {
+    alert("Please enter a task!");
+    return;
+  }
+
+  tasks.push({
+    id: Date.now(),
+    text: text,
+    completed: false
+  });
+
+  input.value = "";
+  saveTasks();
+  renderTasks();
+}
+
+function toggleTask(id) {
+  tasks = tasks.map(task =>
+    task.id === id
+      ? {...task, completed: !task.completed}
+      : task
+  );
+
+  saveTasks();
+  renderTasks();
+}
+
+function deleteTask(id) {
+  if (!confirm("Are you sure you want to delete this task?")) return;
+
+  tasks = tasks.filter(task => task.id !== id);
+  saveTasks();
+  renderTasks();
+}
+
+function editTask(id) {
+  const task = tasks.find(t => t.id === id);
+  const updated = prompt("Edit your task:", task.text);
+
+  if (updated === null || !updated.trim()) return;
+
+  task.text = updated.trim();
+  saveTasks();
+  renderTasks();
+}
+
+function setFilter(filter, button) {
+  currentFilter = filter;
+
+  document.querySelectorAll(".filters button")
+    .forEach(btn => btn.classList.remove("active"));
+
+  button.classList.add("active");
+  renderTasks();
+}
+
+function renderTasks() {
+  const list = document.getElementById("taskList");
+  const search = document.getElementById("searchInput")
+    .value.toLowerCase();
+
+  document.getElementById("total").textContent = tasks.length;
+
+  document.getElementById("pending").textContent =
+    tasks.filter(t => !t.completed).length;
+
+  document.getElementById("completed").textContent =
+    tasks.filter(t => t.completed).length;
+
+  const filtered = tasks.filter(task => {
+    const matchesSearch = task.text.toLowerCase().includes(search);
+
+    const matchesFilter =
+      currentFilter === "all" ||
+      (currentFilter === "pending" && !task.completed) ||
+      (currentFilter === "completed" && task.completed);
+
+    return matchesSearch && matchesFilter;
+  });
+
+  list.innerHTML = "";
+
+  if (filtered.length === 0) {
+    list.innerHTML = '<p class="empty">No tasks found. Add a new task!</p>';
+    return;
+  }
+
+  filtered.forEach(task => {
+    const item = document.createElement("div");
+    item.className = "task" + (task.completed ? " completed" : "");
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = task.completed;
+    checkbox.style.width = "20px";
+    checkbox.addEventListener("change", () => toggleTask(task.id));
+
+    const text = document.createElement("span");
+    text.className = "task-text";
+    text.textContent = task.text;
+
+    const actions = document.createElement("div");
+    actions.className = "actions";
+
+    const edit = document.createElement("button");
+    edit.className = "edit-btn";
+    edit.textContent = "Edit";
+    edit.addEventListener("click", () => editTask(task.id));
+
+    const remove = document.createElement("button");
+    remove.className = "delete-btn";
+    remove.textContent = "Delete";
+    remove.addEventListener("click", () => deleteTask(task.id));
+
+    actions.append(edit, remove);
+    item.append(checkbox, text, actions);
+    list.appendChild(item);
+  });
+}
+
+document.getElementById("taskInput")
+  .addEventListener("keydown", event => {
+    if (event.key === "Enter") addTask();
+  });
+
+renderTasks();
+</script>
+
+</body>
+  </html>
+
