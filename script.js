@@ -74,3 +74,21 @@ document.addEventListener("DOMContentLoaded", () => {
     displayTasks();
 });
                       
+
+function updateTaskStatistics() {
+  const tasks = document.querySelectorAll("#taskList li");
+
+  const total = tasks.length;
+
+  const completed = document.querySelectorAll(
+    "#taskList li.completed"
+  ).length;
+
+  const pending = total - completed;
+
+  document.getElementById("totalTasks").textContent = total;
+  document.getElementById("completedTasks").textContent = completed;
+  document.getElementById("pendingTasks").textContent = pending;
+}
+
+updateTaskStatistics();
