@@ -364,7 +364,29 @@ document.getElementById("taskInput")
     if (event.key === "Enter") addTask();
   });
 
+
+const clearCompletedBtn = document.getElementById("clearCompletedBtn");
+
+clearCompletedBtn.addEventListener("click", () => {
+    const completedCount = tasks.filter(task => task.completed).length;
+
+    if (completedCount === 0) {
+        alert("There are no completed tasks to clear.");
+        return;
+    }
+
+    if (confirm("Are you sure you want to clear all completed tasks?")) {
+        tasks = tasks.filter(task => !task.completed);
+
+        saveTasks();
+        renderTasks();
+
+        alert("Completed tasks cleared successfully!");
+    }
+});
+
 renderTasks();
+  
 </script>
 
 </body>
