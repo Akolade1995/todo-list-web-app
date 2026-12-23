@@ -72,6 +72,21 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     displayTasks();
+    const clearCompletedBtn = document.getElementById("clearCompletedBtn");
+
+clearCompletedBtn.addEventListener("click", function () {
+    const confirmed = confirm("Clear all completed tasks?");
+
+    if (confirmed) {
+        tasks = tasks.filter(task => !task.completed);
+
+        saveTasks();
+        displayTasks();
+        updateTaskStatistics();
+
+        alert("Completed tasks cleared successfully!");
+    }
+});
 });
                       
 
@@ -92,14 +107,3 @@ function updateTaskStatistics() {
 }
 
 updateTaskStatistics();
-const clearCompletedBtn = document.getElementById("clearCompletedBtn");
-
-if (clearCompletedBtn) {
-    clearCompletedBtn.addEventListener("click", function () {
-        if (confirm("Are you sure you want to clear all completed tasks?")) {
-            tasks = tasks.filter(task => !task.completed);
-            saveTasks();
-            displayTasks();
-        }
-    });
-}
