@@ -74,19 +74,26 @@ document.addEventListener("DOMContentLoaded", () => {
     displayTasks();
     const clearCompletedBtn = document.getElementById("clearCompletedBtn");
 
-clearCompletedBtn.addEventListener("click", function () {
-    const confirmed = confirm("Clear all completed tasks?");
+if (clearCompletedBtn) {
+    clearCompletedBtn.addEventListener("click", () => {
+        const completedCount = tasks.filter(task => task.completed).length;
 
-    if (confirmed) {
-        tasks = tasks.filter(task => !task.completed);
+        if (completedCount === 0) {
+            alert("There are no completed tasks to clear.");
+            return;
+        }
 
-        saveTasks();
-        displayTasks();
-        updateTaskStatistics();
+        if (confirm("Are you sure you want to clear all completed tasks?")) {
+            tasks = tasks.filter(task => !task.completed);
 
-        alert("Completed tasks cleared successfully!");
-    }
-});
+            saveTasks();
+            displayTasks();
+            updateTaskStatistics();
+
+            alert("Completed tasks cleared successfully!");
+        }
+    });
+}
 });
                       
 
