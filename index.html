@@ -228,6 +228,10 @@ oninput="renderTasks()">
 </div>
 
 <script>
+  document.getElementById("clearCompletedBtn")
+.addEventListener("click", function() {
+    alert("BUTTON CONNECTION SUCCESSFUL!");
+});
 let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
 let currentFilter = "all";
 
