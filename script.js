@@ -106,6 +106,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             if (confirm("Are you sure you want to clear all completed tasks?")) {
+              alert("Before clearing: " + tasks.length + " tasks");
                 tasks = tasks.filter(task => !task.completed);
 
                 saveTasks();
