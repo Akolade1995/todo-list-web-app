@@ -85,13 +85,12 @@ if (clearCompletedBtn) {
         }
 
         if (confirm("Are you sure you want to clear all completed tasks?")) {
-            tasks = tasks.filter(task => !task.completed);
+        tasks = tasks.filter(task => task.completed !== true);
 
             saveTasks();
             displayTasks();
             updateTaskStatistics();
 
-            alert("Completed tasks cleared successfully!");
         }
     });
 }
