@@ -92,3 +92,14 @@ function updateTaskStatistics() {
 }
 
 updateTaskStatistics();
+const clearCompletedBtn = document.getElementById("clearCompletedBtn");
+
+if (clearCompletedBtn) {
+    clearCompletedBtn.addEventListener("click", function () {
+        if (confirm("Are you sure you want to clear all completed tasks?")) {
+            tasks = tasks.filter(task => !task.completed);
+            saveTasks();
+            displayTasks();
+        }
+    });
+}
