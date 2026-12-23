@@ -51,6 +51,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     taskForm.addEventListener("submit", (event) => {
+        alert("Clear button is responding!");
         event.preventDefault();
 
         const text = taskInput.value.trim();
